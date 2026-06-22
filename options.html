@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guqiya Lens 设置</title>
+    <link rel="stylesheet" href="./options.css" />
+  </head>
+  <body>
+    <main class="page">
+      <section class="hero glass">
+        <div>
+        <p class="eyebrow">Guqiya Lens</p>
+          <h1>填写模型配置后即可开始使用</h1>
+          <p class="subtitle">当前版本采用自备 API Key 模式，插件不会内置或提供 API Key。</p>
+        </div>
+      </section>
+
+      <section class="account-panel glass">
+        <div>
+          <p class="eyebrow">XingJu AI 账号</p>
+          <h2>登录你的网站账号，获取模型和充值入口</h2>
+          <p>登录 / 注册会打开 gqy.lk888.ai。后续可接入账号授权后自动同步 API Key。</p>
+        </div>
+        <div class="account-actions">
+          <button id="open-lingke-login" class="primary" type="button">登录 / 注册</button>
+          <button id="open-lingke-recharge" type="button">充值</button>
+          <button id="open-lingke-api-doc" type="button">API 文档</button>
+        </div>
+      </section>
+
+      <section class="grid">
+        <form id="settings-form" class="glass card">
+          <section class="field-group">
+            <div class="section-head">
+              <h2>API 模式</h2>
+              <p>默认接口使用内置 XingJu AI 识图预设；生图接口可在生图区域单独切换。</p>
+            </div>
+
+            <label class="field">
+              <span>接口配置</span>
+              <select name="apiProfileMode">
+                <option value="default">默认接口（XingJu AI）</option>
+                <option value="custom">自定义 API</option>
+              </select>
+              <small id="api-profile-mode-help">默认接口：反推使用 gpt-5.4；自定义 API 可自行填写识图服务商、URL 和模型。</small>
+            </label>
+          </section>
+
+          <section class="field-group">
+            <div class="section-head">
+              <h2>提示词识别</h2>
+              <p>识图服务商、URL、模型和 API Key 独立配置，可与生图自由组合。</p>
+            </div>
+
+            <label class="field" id="prompt-provider-field">
+              <span>识图服务商</span>
+              <select name="promptProvider">
+                <option value="lingke">XingJu AI（默认）</option>
+                <option value="gemini">Gemini</option>
+                <option value="openai-compatible">OpenAI Compatible</option>
+              </select>
+            </label>
+
+            <label class="field" id="prompt-base-url-field">
+              <span>识图 Base URL</span>
+              <input name="promptBaseUrl" type="url" placeholder="https://api.lk888.ai/v1" />
+              <small id="prompt-base-url-help">XingJu AI 默认使用你的 OpenAI 兼容接口，也可以切换到其他服务商。</small>
+            </label>
+
+            <label class="field">
+              <span>识别图片模型 API Key</span>
+              <input name="promptApiKey" type="password" placeholder="请填入你的 API Key" autocomplete="off" />
+              <small>只保存在本地 `chrome.storage.local`，不会写入代码仓库。</small>
+            </label>
+
+            <label class="field" id="prompt-model-field">
+              <span>识别图片模型</span>
+              <div class="model-combobox" id="prompt-model-combobox">
+                <input
+                  name="promptModel"
+                  type="text"
+                  placeholder="gpt-5.4"
+                  autocomplete="off"
+                  aria-autocomplete="list"
+                  aria-controls="prompt-model-options"
+                />
+                <button id="prompt-model-toggle" class="model-combobox-toggle" type="button" aria-label="选择识别模型"></button>
+                <div id="prompt-model-options" class="model-combobox-options" role="listbox"></div>
+              </div>
+              <small id="prompt-model-help">默认使用 `gpt-5.4`，候选列表只保留可识别图片的多模态模型，也可以手动输入模型名。</small>
+            </label>
+
+            <label class="field toggle">
+              <span>打开面板后自动识别</span>
+              <input name="autoAnalyze" form="settings-form" type="checkbox" />
+            </label>
+          </section>
+
+          <section class="field-group">
+            <div class="section-head">
+              <h2>生图</h2>
+              <p>生图服务商、URL、模型和 API Key 独立配置，可与识图自由组合。</p>
+            </div>
+
+            <label class="field toggle">
+              <span>开启生图功能</span>
+              <input name="imageGenerationEnabled" form="settings-form" type="checkbox" />
+            </label>
+
+            <div id="image-settings-group" class="field-stack">
+              <label class="field">
+                <span>生图接口配置</span>
+                <select name="imageApiProfileMode">
+                  <option value="default">默认接口（XingJu AI）</option>
+                  <option value="custom">自定义 API</option>
+                </select>
+                <small id="image-api-profile-mode-help">默认接口：使用 XingJu AI 生图，可在实惠版和官转版之间切换。</small>
+              </label>
+
+              <label class="field" id="image-provider-field">
+                <span>生图服务商</span>
+                <select name="imageProvider">
+                  <option value="lingke">XingJu AI（默认）</option>
+                  <option value="gemini">Gemini</option>
+                  <option value="openai-compatible">OpenAI Compatible</option>
+                </select>
+              </label>
+
+              <label class="field" id="lingke-image-version-field">
+                <span>XingJu 生图版本</span>
+                <select name="lingkeImageVersion">
+                  <option value="economical">实惠版（默认，gpt-image-2）</option>
+                  <option value="official">官转版（按 token 计费，gpt-image-2-guan）</option>
+                </select>
+                <small>实惠版适合作为默认出图；官转版用于需要按 token 计费模型时手动切换。</small>
+              </label>
+
+              <label class="field" id="image-base-url-field">
+                <span>生图 Base URL</span>
+                <input name="imageBaseUrl" type="url" placeholder="https://api.lingkeai.ai" />
+                <small id="image-base-url-help">XingJu AI 默认调用媒体生图接口，插件会自动拼接 `/v1/media/generate` 和状态查询接口。</small>
+              </label>
+
+              <label class="field">
+                <span>生图模型 API Key</span>
+                <input name="imageApiKey" type="password" placeholder="请填入你的 API Key" autocomplete="off" />
+                <small>识图和生图可用同一个 Key，也可以完全分开。</small>
+              </label>
+
+              <label class="field" id="image-model-field">
+                <span>生图模型</span>
+                <div class="model-combobox" id="image-model-combobox">
+                  <input
+                    name="imageModel"
+                    type="text"
+                    placeholder="gpt-image-2"
+                    autocomplete="off"
+                    aria-autocomplete="list"
+                    aria-controls="image-model-options"
+                  />
+                  <button id="image-model-toggle" class="model-combobox-toggle" type="button" aria-label="选择生图模型"></button>
+                  <div id="image-model-options" class="model-combobox-options" role="listbox"></div>
+                </div>
+                <small id="image-model-help">自定义 API 可从候选模型中选择，也可以手动输入模型名。</small>
+              </label>
+
+              <label class="field toggle">
+                <span>生图失败时询问重新生成</span>
+                <input name="imageFailureRetryPromptEnabled" form="settings-form" type="checkbox" />
+              </label>
+
+              <label class="field toggle">
+                <span>生图失败后自动重试一次</span>
+                <input name="imageFailureAutoRetryEnabled" form="settings-form" type="checkbox" />
+              </label>
+            </div>
+          </section>
+
+          <div class="actions">
+            <button class="primary" type="submit">保存设置</button>
+            <button id="open-workbench" type="button">打开工作台</button>
+            <button id="open-doc" type="button">查看文档</button>
+          </div>
+          <p class="note">提示：这是一个自备 API Key 模式的插件，安装后需要填写自己的 API Key 才能使用。</p>
+          <p id="status" class="status">读取设置中...</p>
+        </form>
+      </section>
+    </main>
+
+    <script src="./options.js"></script>
+  </body>
+</html>
